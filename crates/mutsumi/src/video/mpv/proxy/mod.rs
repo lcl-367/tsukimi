@@ -493,7 +493,7 @@ async fn run_client(
     mut viewport_rx: watch::Receiver<Option<Viewport>>, stop_rx: flume::Receiver<()>,
     mut color_rx: watch::Receiver<ColorDescription>,
 ) {
-    let poll_fd = match tokio::io::unix::AsyncFd::new(Rc::clone(state.poll_fd())) {
+    let poll_fd = match unsafe { tokio::io::unix::AsyncFd::register(Rc::clone(state.poll_fd())) } {
         Ok(fd) => fd,
         Err(e) => {
             tracing::error!("wl-proxy-mpv: failed to register poll fd: {e}");
